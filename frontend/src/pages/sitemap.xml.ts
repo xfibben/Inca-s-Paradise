@@ -1,5 +1,6 @@
+import { fetchOdooWebJson } from "../utils/odooWeb";
+
 const baseUrl = "https://incasparadise.com";
-const ODOO_URL = (import.meta.env.PUBLIC_ODOO_URL || "").replace(/\/$/, "");
 const langs = ["es", "en", "pt", "fr", "it"];
 
 const staticPages = [
@@ -17,11 +18,8 @@ const staticPages = [
 ];
 
 async function fetchOdooSlugs(path: string, lang: string): Promise<string[]> {
-  if (!ODOO_URL) return [];
   try {
-    const res = await fetch(`${ODOO_URL}${path}?lang=${encodeURIComponent(lang)}`);
-    if (!res.ok) return [];
-    const json = await res.json();
+    const json = await fetchOdooWebJson(`${path}?lang=${encodeURIComponent(lang)}`);
     const rows: any[] = json?.data ?? [];
     return rows
       .map((item: any) => item?.slug)

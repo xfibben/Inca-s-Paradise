@@ -117,7 +117,8 @@ const langNames: Record<string, string> = Object.keys(languages).reduce((acc: Re
 			structuredData={organizationSchema}
 		/>
 		
-		<link rel="preload" as="image" href="/landing page images/wallpaper1.webp" fetchpriority="high" />
+		<link rel="preload" as="image" href="/landing%20page%20images/wallpaper1.webp" media="(min-width: 768px)" fetchpriority="high" />
+		<link rel="preload" as="image" href="/landing%20page%20images/wallpaper1-mobile.jpg" media="(max-width: 767px)" fetchpriority="high" />
 
 		<style>
 			h1, h2 {

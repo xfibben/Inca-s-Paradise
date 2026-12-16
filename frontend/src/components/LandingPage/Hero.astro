@@ -10,29 +10,22 @@ const { t } = Astro.props;
 <section class="relative h-[100dvh] w-full overflow-hidden bg-black">
   <!-- Image Carousel Background -->
   <div id="hero-carousel" class="absolute inset-0 h-full w-full overflow-hidden bg-black">
-    <!-- First image: loaded immediately -->
-    <img
-      src="/landing page images/wallpaper1-mobile.jpg"
-      alt="Experiencias culturales en Perú y Bolivia"
-      class="hero-image absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-opacity duration-1000 md:hidden"
-      data-index="0"
-      width="900"
-      height="1600"
-      fetchpriority="high"
-      loading="eager"
-      decoding="async"
-    />
-    <img
-      src="/landing page images/wallpaper1.webp"
-      alt="Experiencias culturales en Perú y Bolivia"
-      class="hero-image absolute inset-0 hidden h-full w-full object-cover object-center opacity-100 transition-opacity duration-1000 md:block"
-      data-index="0"
-      width="1280"
-      height="720"
-      fetchpriority="high"
-      loading="eager"
-      decoding="async"
-    />
+    <!-- Primera imagen: <picture> para que el navegador descargue SOLO la versión
+         de su pantalla (antes se bajaban la de móvil y la de escritorio a la vez). -->
+    <picture>
+      <source media="(min-width: 768px)" srcset="/landing%20page%20images/wallpaper1.webp" width="1280" height="720" />
+      <img
+        src="/landing page images/wallpaper1-mobile.jpg"
+        alt="Experiencias culturales en Perú y Bolivia"
+        class="hero-image absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-opacity duration-1000"
+        data-index="0"
+        width="900"
+        height="1600"
+        fetchpriority="high"
+        loading="eager"
+        decoding="async"
+      />
+    </picture>
     <!-- segunda imagen: lazy loaded -->
     <img
       data-src="/landing page images/ubicacion-choquequirao-full.webp"

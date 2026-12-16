@@ -164,6 +164,27 @@ try {
 } catch (e) {
   console.error('[Navbar] Fetch error:', e);
 }
+
+// Datos mínimos que necesita navbar.js para el megamenú (slug + nombre de destinos,
+// subcategorías y tours). Antes se mandaba el JSON completo con galerías e imágenes
+// de cada tour en el HTML de todas las páginas (~1000 URLs de imagen).
+function navRows(value: any): any[] {
+  return Array.isArray(value?.data) ? value.data : Array.isArray(value) ? value : [];
+}
+function slimNavTour(tour: any) {
+  const t = tour?.attributes || tour || {};
+  return { slug: t.slug || '', title: t.title || '', nombre: t.nombre || '' };
+}
+const navDestinationsClient = navDestinations.map((dest: any) => ({
+  slug: dest?.slug || '',
+  title: dest?.title || '',
+  name: dest?.name || '',
+  tours: navRows(dest?.tours).map(slimNavTour),
+  subcategorias_tour: navRows(dest?.subcategorias_tour).map((subcategoria: any) => {
+    const sub = subcategoria?.attributes || subcategoria || {};
+    return { nombre: sub.nombre || '', tours: navRows(sub.tours).map(slimNavTour) };
+  }),
+}));
 ---
 
 <style>
@@ -597,16 +618,9 @@ try {
           <div id="mobile-destinations-list" class="flex flex-col">
             <div class="flex flex-col gap-1 p-1">
               {navDestinations.slice(0, 6).map((dest: any) => {
-                // Usar ogImage como principal, fallback a heroSlides
-                let imgUrl = '';
-                if (dest.galleryThumbnail && dest.galleryThumbnail.url) {
-                  imgUrl = dest.galleryThumbnail.url;
-                } else {
-                  const slides = dest.heroSlideImages && Array.isArray(dest.heroSlideImages) ? dest.heroSlideImages : [];
-                  if (slides.length > 0 && slides[0]?.url) {
-                    imgUrl = slides[0].url;
-                  }
-                }
+                // Miniatura del destino (fallback al primer slide), a 400 px en WebP.
+                const slides = Array.isArray(dest.heroSlideImages) ? dest.heroSlideImages : [];
+                const imgUrl = getOdooMediaUrl(dest.galleryThumbnail, 400) || getOdooMediaUrl(slides[0], 400) || '';
                 return (
                   <button type="button" data-dest={dest.slug} class="mobile-destination-item relative h-16 overflow-hidden rounded block w-full text-left">
                     {imgUrl && <img src={imgUrl} alt={dest.title} class="w-full h-full object-cover" loading="lazy" decoding="async" />}
@@ -619,16 +633,9 @@ try {
             <!-- Hidden remaining destinations -->
             <div id="mobile-destinations-extra" class="hidden flex flex-col gap-1 px-1 pb-1">
               {navDestinations.slice(6).map((dest: any) => {
-                // Usar ogImage como principal, fallback a heroSlides
-                let imgUrl = '';
-                if (dest.galleryThumbnail && dest.galleryThumbnail.url) {
-                  imgUrl = dest.galleryThumbnail.url;
-                } else {
-                  const slides = dest.heroSlideImages && Array.isArray(dest.heroSlideImages) ? dest.heroSlideImages : [];
-                  if (slides.length > 0 && slides[0]?.url) {
-                    imgUrl = slides[0].url;
-                  }
-                }
+                // Miniatura del destino (fallback al primer slide), a 400 px en WebP.
+                const slides = Array.isArray(dest.heroSlideImages) ? dest.heroSlideImages : [];
+                const imgUrl = getOdooMediaUrl(dest.galleryThumbnail, 400) || getOdooMediaUrl(slides[0], 400) || '';
                 return (
                   <button type="button" data-dest={dest.slug} class="mobile-destination-item relative h-16 overflow-hidden rounded block w-full text-left">
                     {imgUrl && <img src={imgUrl} alt={dest.title} class="w-full h-full object-cover" loading="lazy" decoding="async" />}
@@ -796,11 +803,9 @@ try {
 <div id="mobile-backdrop" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden" onclick="document.getElementById('mobile-menu-btn').click()"></div>
 
 <!-- Exponer traducciones al script externo -->
-<script is:inline define:vars={{ translations: t, navStyleTrips, navDestinations, navTipoTransportes, currentLang, languages }}>
+<script is:inline define:vars={{ translations: t, navDestinationsClient, currentLang, languages }}>
   window.__navbarT = translations;
-  window.__navbarStyleTrips = navStyleTrips;
-  window.__navbarDestinations = navDestinations;
-  window.__navbarTipoTransportes = navTipoTransportes;
+  window.__navbarDestinations = navDestinationsClient;
   window.__currentLang = currentLang;
   window.__navbarLanguages = languages;
 </script>
