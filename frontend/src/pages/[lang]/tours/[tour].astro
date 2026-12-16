@@ -55,7 +55,7 @@ const seoDescription = stripHtml(normalizeOdooHtml(sourceTour.seoDescription) ||
 const siteOrigin = (Astro.site?.origin ?? "https://incasparadise.com").replace(/\/$/, "");
 const canonical = `${siteOrigin}/${lang}/tours/${sourceTour.slug || tourSlug}`;
 const heroImages = toObjectList(sourceTour.heroSlideImages);
-const heroImage = getOdooMediaUrl(heroImages[0]);
+const heroImage = getOdooMediaUrl(heroImages[0], 1920);
 const featuredImages = toObjectList(sourceTour.featuredImages).map((item: any) => ({
   ...item,
   alt: stripHtml(normalizeOdooHtml(item?.alt || sourceTour.title)),
@@ -66,7 +66,7 @@ const itineraryItems = toObjectList(sourceTour.itineraryItems).map((item: any, i
   descriptionHtml: richContentToHtml(item.description),
   imageAltText: stripHtml(normalizeOdooHtml(item.imageAlt || item.title || `${lang === "en" ? "Day" : "Dia"} ${index + 1}`)),
   images: toObjectList(item.images).map((image: any) => ({
-    url: getOdooMediaUrl(image),
+    url: getOdooMediaUrl(image, 1200),
     alt: stripHtml(normalizeOdooHtml(image?.alt || item.imageAlt || item.title || `${lang === "en" ? "Day" : "Dia"} ${index + 1}`)),
   })).filter((image: any) => image.url),
 }));
@@ -216,7 +216,7 @@ Astro.response.headers.set(
                 <h2 class="mb-8 text-2xl font-bold italic text-gray-900 md:text-3xl" style="font-family: 'Playfair Display', serif;">{itineraryTitle}</h2>
                 <div class="border-t border-gray-300">
                   {itineraryItems.map((item: any, index: number) => {
-                    const imageUrl = getOdooMediaUrl(item.image);
+                    const imageUrl = getOdooMediaUrl(item.image, 800);
                     const galleryId = `itinerary-gallery-${index}`;
                     return (
                       <details class="border-b border-gray-200 py-4" open={index === 0}>
@@ -328,7 +328,7 @@ Astro.response.headers.set(
                 <h2 class="mb-6 text-2xl font-bold italic text-gray-900 md:text-3xl" style="font-family: 'Playfair Display', serif;">{galleryTitle}</h2>
                 <div class="grid grid-cols-2 gap-px md:grid-cols-4">
                   {featuredImages.map((item: any, index: number) => {
-                    const imageUrl = getOdooMediaUrl(item.image);
+                    const imageUrl = getOdooMediaUrl(item.image, 800);
                     return imageUrl ? (
                       <div class="relative group overflow-hidden aspect-square" key={index}>
                         <img src={imageUrl} alt={item.alt || sourceTour.title} loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
@@ -355,7 +355,7 @@ Astro.response.headers.set(
                   <div class="mx-auto w-full max-w-7xl px-6">
                     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                       {relatedTours.slice(0, 6).map((tour: any) => {
-                        const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0]);
+                        const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0], 800);
                         return (
                           <article class="flex h-full flex-col overflow-hidden border border-[#e2e8f0] bg-white">
                             <a href={`/${lang}/tours/${tour.slug}`} class="block" aria-label={tour.title || tourDetailCtaLabel}>

@@ -96,7 +96,7 @@ function sortToursAlphabetically(rows: any[]) {
 }
 
 function resolveMediaUrl(media: any) {
-  return getOdooMediaUrl(media);
+  return getOdooMediaUrl(media, 800);
 }
 
 function stripHtml(value: string) {
@@ -157,7 +157,7 @@ try {
         title: item.title || '',
         slug: item.slug || toSlug(item.title || ''),
         description: stripHtml(item.contentHtml || ''),
-        imageUrl: getOdooMediaUrl(item.image) || '',
+        imageUrl: getOdooMediaUrl(item.image, 400) || '',
       }));
     }
   }
@@ -403,7 +403,7 @@ try {
                   <div class="styles-menu-content h-full" id="content-travelStyles">
                     <div class="grid grid-cols-5 gap-2 h-full w-full px-2 py-2">
                       {navStyleTrips.map((item: any) => {
-                        const imgUrl = getOdooMediaUrl(item.image);
+                        const imgUrl = getOdooMediaUrl(item.image, 400);
                         return (
                           <a
                             href={`/${currentLang}/style-trips/${item.slug || toSlug(item.name)}`}
@@ -662,7 +662,7 @@ try {
           <!-- Main Menu Options -->
           <div id="mobile-styles-list" class="flex flex-col gap-1 p-1">
             {navStyleTrips.map((item: any) => {
-              const imgUrl = getOdooMediaUrl(item.image) || '';
+              const imgUrl = getOdooMediaUrl(item.image, 400) || '';
               return (
                 <button type="button" data-style={item.slug || toSlug(item.name)} data-name={item.name} class="mobile-style-item relative h-16 overflow-hidden rounded block w-full text-left">
                   {imgUrl ? (

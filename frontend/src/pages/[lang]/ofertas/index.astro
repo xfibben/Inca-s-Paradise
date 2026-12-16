@@ -22,12 +22,13 @@ if (!Object.keys(languages).includes(lang as string)) {
 const t = getTranslation(currentLang);
 
 function getImageUrl(media: any): string | null {
-  return getOdooMediaUrl(media);
+  return getOdooMediaUrl(media, 800);
 }
 
 function getCardSrcset(media: any): string {
-  const url = getOdooMediaUrl(media);
-  return url ? `${url} 750w` : '';
+  const small = getOdooMediaUrl(media, 400);
+  const large = getOdooMediaUrl(media, 800);
+  return small && large ? `${small} 400w, ${large} 800w` : '';
 }
 
 // --- Fetch de tours con descuento activo ---

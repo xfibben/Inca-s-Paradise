@@ -44,7 +44,7 @@ const canonical = `${siteOrigin}/${lang}/destinos/${destination.slug}`;
 const seoTitle = String(destination?.seoTitle ?? "").trim() || pageTitle;
 const seoDescription = String(destination?.seoDescription ?? "").trim() || plainDescription;
 const heroSlides = Array.isArray(destination.heroSlideImages) ? destination.heroSlideImages : [];
-const heroImage = getOdooMediaUrl(heroSlides[0]) || getOdooMediaUrl(destination.galleryThumbnail);
+const heroImage = getOdooMediaUrl(heroSlides[0], 1920) || getOdooMediaUrl(destination.galleryThumbnail, 1920);
 const iconItems = Array.isArray(destination.iconItems) ? destination.iconItems : [];
 const tours = Array.isArray(destination.tours) ? destination.tours : [];
 const introTitleHtml = richContentToHtml(destination.introTitle);
@@ -141,7 +141,7 @@ Astro.response.headers.set(
             {iconItems.length > 0 && (
               <div class="grid grid-cols-2 gap-4">
                 {iconItems.map((item: any) => {
-                  const iconUrl = getOdooMediaUrl(item.icon);
+                  const iconUrl = getOdooMediaUrl(item.icon, 160);
                   const iconLabel = stripHtml(normalizeOdooHtml(item.label || ""));
                   const iconDescription = stripHtml(normalizeOdooHtml(item.description || ""));
                   return (
@@ -165,7 +165,7 @@ Astro.response.headers.set(
           </h2>
           <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {packageItems.map((tour: any) => {
-              const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0]);
+              const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0], 800);
               return (
                 <a href={`/${lang}/tours/${tour.slug}`} class="group block bg-white shadow-sm hover:shadow-lg transition overflow-hidden">
                   {imageUrl ? <img src={imageUrl} alt={tour.title} loading="lazy" decoding="async" class="w-full h-64 object-cover group-hover:scale-[1.02] transition-transform duration-500" /> : <div class="w-full h-64 bg-stone-300" />}
@@ -188,7 +188,7 @@ Astro.response.headers.set(
           </h2>
           <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {smallTripItems.map((tour: any) => {
-              const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0]);
+              const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0], 800);
               return (
                 <a href={`/${lang}/tours/${tour.slug}`} class="relative overflow-hidden group min-h-[320px]">
                   {imageUrl ? <img src={imageUrl} alt={tour.title} loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div class="absolute inset-0 bg-stone-300" />}

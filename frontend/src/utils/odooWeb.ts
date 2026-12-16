@@ -63,7 +63,13 @@ export async function fetchOdooWebJson(path: string, options?: { ttlMs?: number 
   return data;
 }
 
-export function getOdooMediaUrl(media: any): string | null {
+/**
+ * Anchos que acepta /incas/public/image?w=... (Odoo devuelve WebP redimensionado).
+ * Usa el más cercano al tamaño en pantalla: 400 tarjetas, 800 secciones, 1920 fondos.
+ */
+export type OdooImageWidth = 160 | 400 | 800 | 1200 | 1920;
+
+export function getOdooMediaUrl(media: any, width?: OdooImageWidth): string | null {
   const url = typeof media === "string" ? media : media?.url;
   if (!url || typeof url !== "string") return null;
   const publicBaseUrl = getOdooPublicBaseUrl();
@@ -81,6 +87,10 @@ export function getOdooMediaUrl(media: any): string | null {
 
     if (parsedUrl.pathname === "/web/image" && databaseName && !parsedUrl.searchParams.has("db")) {
       parsedUrl.searchParams.set("db", databaseName);
+    }
+
+    if (width && parsedUrl.pathname === "/incas/public/image") {
+      parsedUrl.searchParams.set("w", String(width));
     }
 
     return parsedUrl.toString();

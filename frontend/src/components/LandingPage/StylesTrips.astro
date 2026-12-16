@@ -49,7 +49,7 @@ try {
   <div class="w-full h-full">
     <div class="styles-grid grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-1 w-full h-full" style="grid-auto-rows: 1fr;">
       {styleTrips.map((item: any) => {
-        const imageUrl = getOdooMediaUrl(item.image);
+        const imageUrl = getOdooMediaUrl(item.image, 800);
         return (
           <div class="group relative overflow-hidden cursor-pointer transition-transform duration-300 group-hover:scale-x-125 group-hover:z-20">
             {imageUrl && (

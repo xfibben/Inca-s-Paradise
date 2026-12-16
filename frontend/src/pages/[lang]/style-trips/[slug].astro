@@ -44,7 +44,7 @@ const langSlugs = trip.slugs ?? { [currentLang]: trip.slug };
 const tours: any[] = Array.isArray(trip.tours) ? trip.tours : [];
 const relatedTours = tours.filter((tour: any) => tour.tourType === "small_trip" && tour.showInStyles !== false);
 const carouselTours = tours.filter((tour: any) => tour.tourType !== "small_trip");
-const heroImageUrl = getOdooMediaUrl(trip.wallpaper) || getOdooMediaUrl(trip.image);
+const heroImageUrl = getOdooMediaUrl(trip.wallpaper, 1920) || getOdooMediaUrl(trip.image, 1920);
 const descriptionHtml = richContentToHtml(trip.description);
 const plainDescription = descriptionHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 const middleTitleHtml = richContentToHtml(trip.middle_tittle);
@@ -128,7 +128,7 @@ Astro.response.headers.set(
           </div>
           <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {relatedTours.map((tour: any) => {
-              const tourImageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0]);
+              const tourImageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0], 800);
               return (
                 <a href={`/${currentLang}/tours/${tour.slug}`} class="relative overflow-hidden group min-h-[320px]">
                   {tourImageUrl ? <img src={tourImageUrl} alt={tour.title} loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div class="absolute inset-0 bg-stone-300" />}
@@ -160,7 +160,7 @@ Astro.response.headers.set(
           </div>
           <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {carouselTours.map((tour: any) => {
-              const tourImageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0]);
+              const tourImageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0], 800);
               return (
                 <a href={`/${currentLang}/tours/${tour.slug}`} class="group block bg-white shadow-sm hover:shadow-lg transition overflow-hidden">
                   {tourImageUrl ? <img src={tourImageUrl} alt={tour.title} loading="lazy" decoding="async" class="w-full h-64 object-cover group-hover:scale-[1.02] transition-transform duration-500" /> : <div class="w-full h-64 bg-stone-300" />}

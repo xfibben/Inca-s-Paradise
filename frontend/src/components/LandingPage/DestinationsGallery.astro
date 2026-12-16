@@ -44,7 +44,7 @@ try {
         const title = getDestTitle(dest);
         const slug = dest.slug || toSlug(title);
         const href = `/${currentLang}/destinos/${slug}`;
-        const cardSrc = getOdooMediaUrl(dest.galleryThumbnail) || getOdooMediaUrl(dest.heroSlideImages?.[0]) || "";
+        const cardSrc = getOdooMediaUrl(dest.galleryThumbnail, 800) || getOdooMediaUrl(dest.heroSlideImages?.[0], 800) || "";
 
         if (!title || !slug) return null;
 

@@ -67,7 +67,7 @@ try {
       title: displayTitle(item.title || ''),
       slug: item.slug || toSlug(item.title || ''),
       contentHtml: item.contentHtml || '',
-      imageUrl: getOdooMediaUrl(item.image) || '',
+      imageUrl: getOdooMediaUrl(item.image, 800) || '',
     }));
   }
 } catch (error) {

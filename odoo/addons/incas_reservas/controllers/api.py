@@ -1,13 +1,22 @@
 import base64
+import io
 import json
 import logging
+import threading
 
+from collections import OrderedDict
 from urllib.parse import urlencode
 from urllib.error import HTTPError
 
 from odoo import http
 from odoo.http import request
 from odoo.tools.mimetypes import guess_mimetype
+
+try:
+    from PIL import Image, ImageOps
+except ImportError:  # pragma: no cover - Pillow viene con Odoo
+    Image = None
+    ImageOps = None
 
 from ..utils import capturar_orden_paypal, crear_orden_paypal, error_http_text
 
@@ -27,6 +36,86 @@ _PUBLIC_IMAGE_FIELDS = {
     "incas.tour.imagen.destacada": {"imagen"},
     "incas.tour.itinerario.imagen": {"imagen"},
 }
+
+# Anchos permitidos para /incas/public/image?w=...; lista cerrada para que no se
+# puedan pedir tamaños arbitrarios y saturar el servidor.
+_PUBLIC_IMAGE_WIDTHS = (160, 400, 800, 1200, 1920)
+_PUBLIC_IMAGE_WEBP_QUALITY = 80
+_PUBLIC_IMAGE_NO_RESIZE_MIMETYPES = {"image/svg+xml", "image/gif", "image/x-icon", "image/vnd.microsoft.icon"}
+
+# Caché en memoria (por proceso/worker) de las imágenes ya redimensionadas.
+_PUBLIC_IMAGE_CACHE_MAX_BYTES = 64 * 1024 * 1024
+_public_image_cache = OrderedDict()
+_public_image_cache_size = 0
+_public_image_cache_lock = threading.Lock()
+
+
+def _public_image_cache_get(key):
+    with _public_image_cache_lock:
+        value = _public_image_cache.get(key)
+        if value is not None:
+            _public_image_cache.move_to_end(key)
+        return value
+
+
+def _public_image_cache_set(key, value):
+    global _public_image_cache_size
+    size = len(value[0])
+    if size > _PUBLIC_IMAGE_CACHE_MAX_BYTES // 4:
+        return
+    with _public_image_cache_lock:
+        previous = _public_image_cache.pop(key, None)
+        if previous is not None:
+            _public_image_cache_size -= len(previous[0])
+        _public_image_cache[key] = value
+        _public_image_cache_size += size
+        while _public_image_cache_size > _PUBLIC_IMAGE_CACHE_MAX_BYTES and _public_image_cache:
+            _old_key, old_value = _public_image_cache.popitem(last=False)
+            _public_image_cache_size -= len(old_value[0])
+
+
+def _parse_public_image_width(raw_width):
+    """Devuelve el ancho permitido más cercano por arriba, o None si no se pidió."""
+    try:
+        width = int(raw_width)
+    except (TypeError, ValueError):
+        return None
+    if width <= 0:
+        return None
+    for allowed in _PUBLIC_IMAGE_WIDTHS:
+        if width <= allowed:
+            return allowed
+    return _PUBLIC_IMAGE_WIDTHS[-1]
+
+
+def _resize_to_webp(raw_bytes, width):
+    """Reduce la imagen a `width` px de ancho (sin agrandarla) y la devuelve en WebP.
+
+    Devuelve None si no se puede procesar, para servir el original.
+    """
+    if Image is None:
+        return None
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.width > width:
+                height = max(1, round(img.height * width / img.width))
+                img = img.resize((width, height), Image.LANCZOS)
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGBA" if "A" in img.getbands() or img.mode == "P" else "RGB")
+            output = io.BytesIO()
+            img.save(output, format="WEBP", quality=_PUBLIC_IMAGE_WEBP_QUALITY, method=4)
+            return output.getvalue()
+    except Exception:  # noqa: BLE001 - cualquier fallo: servir el original
+        _logger.warning("No se pudo redimensionar la imagen pública a %s px", width, exc_info=True)
+        return None
+
+
+def _image_version(record):
+    write_date = getattr(record, "write_date", False)
+    if not write_date:
+        return False
+    return str(int(write_date.timestamp()))
 
 
 def _lang_base(lang):
@@ -67,6 +156,9 @@ def _image_payload(record, field):
     }
     if db_name:
         query_params["db"] = db_name
+    version = _image_version(record)
+    if version:
+        query_params["v"] = version
     return {
         "url": f"{base_url}/incas/public/image?{urlencode(query_params)}",
     }
@@ -677,15 +769,39 @@ class IncasReservasApiController(http.Controller):
         if not record.exists():
             return request.not_found()
 
-        binary_value = getattr(record, field, False)
-        if not binary_value:
-            return request.not_found()
+        width = _parse_public_image_width(request.params.get("w"))
+        version = _image_version(record) or ""
+        # Si la URL trae ?v= (versión = write_date), al cambiar la imagen cambia la URL,
+        # así que navegador y nginx pueden guardarla mucho tiempo.
+        # Solo si la versión pedida coincide con la actual: una URL vieja guardada en
+        # algún snapshot no debe quedar cacheada para siempre.
+        if version and request.params.get("v") == version:
+            cache_control = "public, max-age=31536000, immutable"
+        else:
+            cache_control = "public, max-age=86400"
 
+        cache_key = (request.env.cr.dbname, model, record_id, field, width, version)
+        cached = _public_image_cache_get(cache_key)
+        if cached is None:
+            binary_value = getattr(record, field, False)
+            if not binary_value:
+                return request.not_found()
+            content = base64.b64decode(binary_value)
+            content_type = _binary_content_type(record, field, binary_value)
+            if width and content_type not in _PUBLIC_IMAGE_NO_RESIZE_MIMETYPES:
+                resized = _resize_to_webp(content, width)
+                if resized is not None and len(resized) < len(content):
+                    content = resized
+                    content_type = "image/webp"
+            cached = (content, content_type)
+            _public_image_cache_set(cache_key, cached)
+
+        content, content_type = cached
         headers = [
-            ("Content-Type", _binary_content_type(record, field, binary_value)),
-            ("Cache-Control", "public, max-age=86400"),
+            ("Content-Type", content_type),
+            ("Cache-Control", cache_control),
         ]
-        return request.make_response(base64.b64decode(binary_value), headers=headers)
+        return request.make_response(content, headers=headers)
 
     @http.route("/incas/api/web/estilos-viaje", type="http", auth="public", methods=["GET", "OPTIONS"], csrf=False)
     def web_estilos_viaje(self, **kwargs):

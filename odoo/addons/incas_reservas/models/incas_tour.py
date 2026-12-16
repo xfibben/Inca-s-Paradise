@@ -599,8 +599,11 @@ class IncasTour(models.Model):
     def _serializar_imagen_publica(self, imagen, alt=False):
         if not imagen or not imagen.id or not getattr(imagen, "imagen_file_id", False):
             return False
+        query_params = {"model": imagen._name, "id": imagen.id, "field": "imagen"}
+        if imagen.write_date:
+            query_params["v"] = str(int(imagen.write_date.timestamp()))
         return {
-            "url": f"/incas/public/image?{urlencode({'model': imagen._name, 'id': imagen.id, 'field': 'imagen'})}",
+            "url": f"/incas/public/image?{urlencode(query_params)}",
             "alt": alt or False,
         }
 

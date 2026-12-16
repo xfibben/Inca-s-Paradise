@@ -41,7 +41,7 @@ const seoDescription =
   stripHtml(normalizeOdooHtml(article.contentHtml || ""));
 const siteOrigin = (Astro.site?.origin ?? "https://incasparadise.com").replace(/\/$/, "");
 const canonical = `${siteOrigin}/${lang}/blog/${article.slug || blogSlug}`;
-const heroImage = getOdooMediaUrl(article.image);
+const heroImage = getOdooMediaUrl(article.image, 1920);
 const contentHtml = richContentToHtml(article.contentHtml);
 const tags = Array.isArray(article.tags) ? article.tags.filter(Boolean) : [];
 const destinations = Array.isArray(article.destinations) ? article.destinations.filter(Boolean) : [];
@@ -133,8 +133,8 @@ const articleSlugs = article.slugs ?? { [lang]: article.slug || blogSlug };
               <div class="mt-4 space-y-3">
                 {destinations.map((destination: any) => (
                   <a href={`/${lang}/destinos/${destination.slug}`} class="flex items-center gap-3 rounded-lg border border-stone-200 p-3 transition hover:border-[#1AA093] hover:bg-[#f8fdfa]">
-                    {getOdooMediaUrl(destination.galleryThumbnail) ? (
-                      <img src={getOdooMediaUrl(destination.galleryThumbnail) || ""} alt={destination.title} class="h-16 w-16 rounded object-cover" />
+                    {getOdooMediaUrl(destination.galleryThumbnail, 160) ? (
+                      <img src={getOdooMediaUrl(destination.galleryThumbnail, 160) || ""} alt={destination.title} class="h-16 w-16 rounded object-cover" />
                     ) : (
                       <div class="h-16 w-16 rounded bg-stone-200" />
                     )}
@@ -152,7 +152,7 @@ const articleSlugs = article.slugs ?? { [lang]: article.slug || blogSlug };
               </h2>
               <div class="mt-4 space-y-4">
                 {relatedTours.map((tour: any) => {
-                  const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0]);
+                  const imageUrl = getOdooMediaUrl(tour.heroSlideImages?.[0], 800);
                   return (
                     <a href={`/${lang}/tours/${tour.slug}`} class="block overflow-hidden rounded-lg border border-stone-200 transition hover:border-[#1AA093] hover:shadow-sm">
                       {imageUrl ? <img src={imageUrl} alt={tour.title} class="h-44 w-full object-cover" /> : <div class="h-44 w-full bg-stone-200" />}
