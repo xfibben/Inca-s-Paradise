@@ -163,6 +163,9 @@ export function getOdooMediaUrl(media: any, width?: OdooImageWidth): string | nu
 
     if (width && parsedUrl.pathname === "/incas/public/image") {
       parsedUrl.searchParams.set("w", String(width));
+      // Odoo lo ignora; solo cambia la URL para que nginx no reutilice las copias
+      // guardadas antes de que funcionara la conversión a WebP.
+      parsedUrl.searchParams.set("f", "webp");
     }
 
     return parsedUrl.toString();

@@ -18,6 +18,14 @@ except ImportError:  # pragma: no cover - Pillow viene con Odoo
     Image = None
     ImageOps = None
 
+# Odoo limita los formatos que carga Pillow (solo BMP, GIF, ICO, JPEG, PNG, PPM).
+# Sin registrar WebP explícitamente, guardar en WebP da KeyError('WEBP') y abrir
+# originales WebP da UnidentifiedImageError.
+try:
+    from PIL import WebPImagePlugin  # noqa: F401
+except ImportError:  # pragma: no cover - Pillow sin soporte WebP: se sirve el original
+    pass
+
 from ..utils import capturar_orden_paypal, crear_orden_paypal, error_http_text
 
 
